@@ -5,6 +5,17 @@ código (array `cats`, 4 nominados ficticios por categoría) y el voto se "enví
 Para conectarlo al backend hay que cambiar tres cosas: **leer** los datos de la API, **identificar** a
 quien vota y **enviar** los votos por `fetch`.
 
+## 0. Publicar el HTML en GitHub Pages
+
+1. Crea un repositorio **público** en GitHub y sube el HTML con el nombre `index.html`.
+2. *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`*. En un minuto estará en
+   `https://TU_USUARIO.github.io/NOMBRE_DEL_REPO/`.
+3. En el backend, `ALLOWED_ORIGINS` debe ser `https://TU_USUARIO.github.io` (solo el origen; sin `/NOMBRE_DEL_REPO` ni barra final).
+   En la versión Cloudflare se cambia en `wrangler.toml` y se vuelve a ejecutar `npx wrangler deploy`.
+4. En el HTML, `var API = 'https://upg-awards-api.TU-SUBDOMINIO.workers.dev/api';`
+5. Enlace para cada persona: `https://TU_USUARIO.github.io/NOMBRE_DEL_REPO/?code=K7QF-M3XA#votar`
+   (el código va antes del `#`). Como el repositorio es público, nada secreto puede ir en el HTML.
+
 ## 1. Requisitos
 
 1. **URL base de la API**, p. ej. `https://api.tu-dominio.com/api` (definirla en una sola constante).

@@ -1,0 +1,13 @@
+name = "upg-awards-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Dominio(s) del frontend, separados por comas. Solo el ORIGEN, sin ruta ni barra final.
+ALLOWED_ORIGINS = "https://nahuelgranollers.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "upg-awards"
+database_id = "faaa8e9b-68b1-40b8-a2d0-33daae6b5a95"
+migrations_dir = "migrations"

@@ -1,0 +1,2 @@
+# Copia este archivo a ".dev.vars" para probar en local con "npm run dev"
+ADMIN_KEY=clave-local-de-prueba-123

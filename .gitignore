@@ -1,3 +1,5 @@
 node_modules
-data/*.sqlite*
-.env
+.wrangler
+.dev.vars
+*.sql.bak
+backup*.sql

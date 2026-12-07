@@ -139,6 +139,30 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
 .codebox label{font-weight:600}
 .codebox input{font:600 1.1rem "Instrument Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 1rem;border-radius:1rem;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .codebox input:focus-visible{border-color:var(--accent)}
+
+body.adm-mode .hero,body.adm-mode main,body.adm-mode footer{display:none}
+body.adm-mode #adm-view{display:block;padding:5rem 0}
+.adm-link{margin:1rem 0 0}
+.adm-pill{display:inline-block;padding:.45rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none}
+#adm-view .wrap{max-width:46rem}
+.lock{display:grid;gap:.6rem;max-width:20rem}
+.lock label{font-weight:600}
+.lock input{font:600 1.1rem "Instrument Sans",system-ui,sans-serif;padding:.8rem 1rem;border-radius:1rem;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.lock input:focus-visible{border-color:var(--accent)}
+.lock .btn,#adm-out{border:0;cursor:pointer;font:600 1rem "Instrument Sans",system-ui,sans-serif}
+#adm-err{margin:0;color:var(--accent);font-weight:600;min-height:1.4em}
+#adm-out{margin-top:2rem}
+#adm-view #adm-out{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#adm-status{margin:0 0 1.5rem;color:var(--muted);font-weight:500}
+.rc{padding:1.5rem;border:1px solid var(--line);border-radius:1.5rem;background:color-mix(in srgb,var(--surface) 70%,transparent);margin-bottom:1.25rem}
+.rc h3{display:flex;align-items:center;gap:.7rem;font-size:1.4rem;margin-bottom:.4rem}
+.rc .win{margin:0 0 1rem;color:var(--muted)}
+.rc .win strong{color:var(--ink)}
+.rrow{display:grid;grid-template-columns:minmax(6rem,10rem) 1fr 3.2rem;gap:.7rem;align-items:center;margin:.35rem 0;font-weight:600}
+.rrow .bar{height:.9rem;border-radius:999px;background:rgba(127,127,127,.2);overflow:hidden}
+.rrow .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .5s ease}
+.rrow.lead .bar i{background:linear-gradient(90deg,#FFB020,#E94E19)}
+.rrow .n{text-align:right}
 </style>
 </head>
 <body>
@@ -163,7 +187,7 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
 <section id="categorias">
   <div class="wrap">
     <h2>Categorías</h2>
-    <p class="intro">Catorce premios que nadie pidió y todos merecen. El resultado es inapelable.</p>
+    <p class="intro" id="cats-intro">Los premios que nadie pidió y todos merecen. El resultado es inapelable.</p>
     <ul class="cats" id="cats-list"></ul>
     <p class="intro" id="cats-msg" hidden></p>
   </div>
@@ -172,7 +196,7 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
 <a class="stickyvote" id="stickyvote" href="#votar">Votar</a>
 </main>
 
-<footer><div class="wrap">© 2026 UPG Awards. Todos los derechos reservados. para sustituir por los datos reales</div></footer>
+<footer><div class="wrap">© 2026 UPG Awards. Todos los derechos reservados.</div><p class="adm-link"><a class="adm-pill" href="#admin">Resultados</a></p></footer>
 <div class="edpage" id="ed-view">
   <div class="wrap">
     <a class="back" href="#inicio">Volver a UPG Awards</a>
@@ -187,6 +211,23 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
     <h2 class="vt" id="edn-title"></h2>
     <p class="intro" id="edn-intro"></p>
     <ul class="awards" id="edn-list"></ul>
+  </div>
+</div>
+<div class="edpage" id="adm-view">
+  <div class="wrap">
+    <a class="back" href="#inicio">Volver a UPG Awards</a>
+    <h2 class="vt">Resultados</h2>
+    <form class="lock" id="adm-lock" autocomplete="off">
+      <label for="adm-pass">Contraseña de administrador</label>
+      <input id="adm-pass" type="password" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">Entrar</button>
+      <p id="adm-err" role="alert"></p>
+    </form>
+    <div id="adm-panel" hidden>
+      <p id="adm-status" role="status"></p>
+      <div id="adm-list"></div>
+      <button class="btn" id="adm-out" type="button">Cerrar sesión</button>
+    </div>
   </div>
 </div>
 <div class="votepage vote" id="vote-view">
@@ -265,12 +306,14 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
     body.classList.toggle('vote-mode',h==='#votar');
     body.classList.toggle('ed-mode',h==='#ediciones');
     body.classList.toggle('edn-mode',h.indexOf('#edicion-')===0);
+    body.classList.toggle('adm-mode',h==='#admin');
   }
   function route(){
     mode();window.scrollTo(0,0);
     var h=location.hash;
     if(h==='#ediciones')loadEditions();
     else if(h.indexOf('#edicion-')===0)loadPast(decodeURIComponent(h.slice(9)));
+    if(h!=='#admin')admStop();else admEnter();
   }
   window.addEventListener('hashchange',route);
 
@@ -377,6 +420,8 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
       if(q)store(KEY_CODE,q.trim().toUpperCase());
       codeEl.value=store(KEY_CODE)||'';
       pruneVotes();renderCards();
+      var W=['Cero','Un','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Once','Doce','Trece','Catorce','Quince','Dieciséis','Diecisiete','Dieciocho','Diecinueve','Veinte'];
+      var ci=document.getElementById('cats-intro');if(ci&&cats.length)ci.textContent=(cats.length<=20?W[cats.length]:String(cats.length))+(cats.length===1?' premio que nadie pidió y todos merecen.':' premios que nadie pidió y todos merecen.')+' El resultado es inapelable.';
       if(i>=cats.length)i=0;
       cardsMsg.hidden=true;
       if(!isOpen())msg.textContent='La votación está cerrada.';
@@ -425,6 +470,86 @@ body.edn-mode #edn-view{display:block;padding:5rem 0}
     msg.textContent='';
     loadMyBallot().catch(function(e){msg.textContent=e.message;});
   });
+
+  // ---------- Resultados en tiempo real (solo administrador) ----------
+  // La contraseña NO está en este archivo: se escribe aquí y se envía al servidor,
+  // que es quien la comprueba (debe coincidir con el secreto ADMIN_KEY del backend).
+  var ADMIN_HEADER='X-Admin-Key';      // cabecera con la que el backend espera la clave
+  var ADMIN_PATH='/admin/editions/';   // + slug + '/results'
+  var admKey=null, admTimer=null, admBusy=false;
+  var admLock=document.getElementById('adm-lock'), admPass=document.getElementById('adm-pass'), admErr=document.getElementById('adm-err');
+  var admPanel=document.getElementById('adm-panel'), admStatus=document.getElementById('adm-status'), admList=document.getElementById('adm-list');
+
+  function admStop(){if(admTimer){clearInterval(admTimer);admTimer=null;}}
+  function admShow(){
+    var open=!!admKey;
+    admLock.hidden=open;admPanel.hidden=!open;
+    if(!open){admPass.value='';setTimeout(function(){admPass.focus();},0);}
+  }
+  function admEnter(){
+    admStop();admShow();
+    if(admKey){admRefresh();admTimer=setInterval(admRefresh,5000);}
+  }
+  function admNorm(d){
+    var cs=d.categories||d.results||[];
+    var voters=d.totalVoters!=null?d.totalVoters:(d.voters!=null?d.voters:(d.totalBallots!=null?d.totalBallots:d.ballots));
+    return {voters:voters,cats:cs.map(function(c){
+      var ns=(c.nominees||c.results||c.options||[]).map(function(n){
+        var v=n.votes!=null?n.votes:(n.count!=null?n.count:(n.total!=null?n.total:0));
+        return {name:n.name||n.title||'',votes:Number(v)||0};
+      });
+      return {title:c.title||c.name||'',icon:c.icon||'🏆',nominees:ns};
+    })};
+  }
+  function admPaint(r){
+    admList.textContent='';
+    var total=0;
+    r.cats.forEach(function(c){
+      var max=0,sum=0;c.nominees.forEach(function(n){sum+=n.votes;if(n.votes>max)max=n.votes;});
+      total+=sum;
+      var leaders=c.nominees.filter(function(n){return max>0&&n.votes===max;});
+      var card=el('div','rc');
+      var h=el('h3');var ico=el('span','',c.icon);ico.setAttribute('aria-hidden','true');h.appendChild(ico);h.appendChild(document.createTextNode(c.title));
+      card.appendChild(h);
+      var w=el('p','win');
+      if(!max)w.textContent='Todavía sin votos';
+      else if(leaders.length===1){w.appendChild(document.createTextNode('Va ganando: '));w.appendChild(el('strong','',leaders[0].name));w.appendChild(document.createTextNode(' · '+max+(max===1?' voto':' votos')));}
+      else{w.appendChild(document.createTextNode('Empate: '));w.appendChild(el('strong','',leaders.map(function(n){return n.name;}).join(', ')));w.appendChild(document.createTextNode(' · '+max+(max===1?' voto':' votos')+' cada uno'));}
+      card.appendChild(w);
+      c.nominees.forEach(function(n){
+        var row=el('div','rrow'+(max>0&&n.votes===max?' lead':''));
+        row.appendChild(el('span','',n.name));
+        var bar=el('span','bar');var fill=document.createElement('i');fill.style.width=(max?Math.round(n.votes/max*100):0)+'%';bar.appendChild(fill);
+        row.appendChild(bar);row.appendChild(el('span','n',String(n.votes)));
+        card.appendChild(row);
+      });
+      admList.appendChild(card);
+    });
+    var t=new Date().toLocaleTimeString('es-ES');
+    admStatus.textContent=(r.voters!=null?r.voters+(r.voters===1?' persona ha votado':' personas han votado')+' · ':'')+'Se actualiza solo cada 5 segundos · Última lectura '+t;
+  }
+  function admRefresh(){
+    if(!admKey||admBusy)return;
+    admBusy=true;
+    var slug=edition&&edition.slug?Promise.resolve(edition.slug):api('/editions/current').then(function(ed){return ed.slug;});
+    slug.then(function(sl){
+      var h={};h[ADMIN_HEADER]=admKey;
+      return api(ADMIN_PATH+encodeURIComponent(sl)+'/results',{headers:h});
+    }).then(function(d){admPaint(admNorm(d));})
+    .catch(function(e){
+      if(e.status===401||e.status===403){admKey=null;admStop();admShow();admErr.textContent='Contraseña incorrecta.';}
+      else if(e.status===404){admStatus.textContent='El servidor no tiene la ruta de resultados de administrador. Revisa ADMIN_PATH en el archivo.';}
+      else admStatus.textContent=e.message;
+    }).then(function(){admBusy=false;});
+  }
+  admLock.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var p=admPass.value;if(!p)return;
+    admErr.textContent='';admKey=p;admPass.value='';
+    admShow();admStatus.textContent='Cargando resultados…';admList.textContent='';
+    admRefresh();admStop();admTimer=setInterval(admRefresh,5000);
+  });
+  document.getElementById('adm-out').addEventListener('click',function(){admKey=null;admStop();admList.textContent='';admShow();});
 
   // ---------- Botón fijo "Votar" ----------
   var sticky=document.getElementById('stickyvote'), heroEl=document.querySelector('.hero');

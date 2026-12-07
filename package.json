@@ -1,20 +1,15 @@
 {
-  "name": "upg-awards-backend",
+  "name": "upg-awards-worker",
   "version": "1.0.0",
-  "description": "Backend de votaciones de UPG Awards",
-  "main": "src/server.js",
+  "private": true,
+  "type": "module",
+  "description": "UPG Awards API en Cloudflare Workers + D1",
   "scripts": {
-    "start": "node src/server.js",
-    "seed": "node src/seed.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "gen-seed": "node scripts/gen-seed.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=22.13" },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.0",
-    "express-rate-limit": "^7.4.0"
-  },
-  "optionalDependencies": {
-    "better-sqlite3": "^12.0.0"
-  }
+  "dependencies": { "hono": "^4.6.0" },
+  "devDependencies": { "wrangler": "^4.0.0" }
 }

@@ -1,0 +1,17 @@
+{
+  "slug": "tercera-edicion",
+  "name": "Tercera edición",
+  "categories": [
+    {"title": "Anfitrión del año", "icon": "🏠", "description": "El que siempre abre su casa, aunque luego nadie recoja.", "nominees": []},
+    {"title": "Desaparecido del año", "icon": "👻", "description": "Se le espera desde enero y aún no ha respondido.", "nominees": []},
+    {"title": "Virgen del año", "icon": "😇", "description": "Intacto, firme y sin arrepentimientos.", "nominees": []},
+    {"title": "Asistidor del año", "icon": "🎯", "description": "Reparte asistencias como si fueran caramelos.", "nominees": []},
+    {"title": "Picado del año", "icon": "😡", "description": "Se pica por todo y encima nos encanta picarlo.", "nominees": []},
+    {"title": "Pesado del año", "icon": "🔁", "description": "Insiste, insiste y vuelve a insistir.", "nominees": []},
+    {"title": "Correa del año", "icon": "🐕", "description": "Allí donde va el grupo, allí está él.", "nominees": []},
+    {"title": "Rarito del año", "icon": "🦄", "description": "Va a su aire y le da igual lo que piense el resto.", "nominees": []},
+    {"title": "Dupla del año", "icon": "💞", "description": "La dupla que más ha dado que hablar.", "nominees": []},
+    {"title": "Guarro del año", "icon": "🐷", "description": "Deja un rastro por donde pasa.", "nominees": []},
+    {"title": "Amigo del año", "icon": "🤝", "description": "Siempre está, para lo bueno y para lo malo.", "nominees": []}
+  ]
+}
