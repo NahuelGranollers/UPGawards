@@ -6,13 +6,19 @@ API REST (Node.js + Express + SQLite) que guarda los votos de UPG Awards. Todo e
 
 ## Puesta en marcha local
 
-```bash
+Requiere Node.js 22.13 o superior (no hace falta compilar nada: usa el SQLite integrado de Node).
+
+**Windows (PowerShell):**
+```powershell
 npm install
-export ADMIN_KEY="una-clave-larga-y-aleatoria"   # mínimo 16 caracteres
+$env:ADMIN_KEY = "una-clave-larga-y-aleatoria"   # mínimo 16 caracteres
 npm run seed      # carga las 14 categorías del HTML (con nominados de ejemplo) y las ediciones 1 y 2
 npm start         # http://localhost:3000/api
 npm test          # tests automáticos
 ```
+La variable `$env:ADMIN_KEY` solo vale para esa ventana de PowerShell; vuelve a definirla si la cierras.
+
+**macOS / Linux:** igual, pero con `export ADMIN_KEY="una-clave-larga-y-aleatoria"`.
 
 El seed es repetible: no duplica nada si las ediciones ya existen.
 
@@ -94,3 +100,7 @@ Variables de entorno: ver `.env.example`.
 - La `ADMIN_KEY` solo se usa desde tu terminal/panel, nunca en el HTML público.
 - Límite de 20 envíos/minuto por IP en el voto, y validación estricta de categorías/nominados.
 - Los votos quedan asociados al código de cada persona (etiqueta que tú pones); quien tenga la `ADMIN_KEY` puede ver el CSV con quién votó qué. Si prefieres votos anónimos, se puede cambiar.
+
+## Nota para Windows
+En PowerShell, `curl` es un alias de otro comando: usa `curl.exe`, y las variables se escriben `$env:ADMIN_KEY` y `$API`
+(en vez de `$ADMIN_KEY`). Es más cómodo probar la API con Postman o Insomnia, o con `Invoke-RestMethod`.

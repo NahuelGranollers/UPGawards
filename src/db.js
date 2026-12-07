@@ -1,4 +1,22 @@
-const Database = require('better-sqlite3');
+// Usa better-sqlite3 si está compilado; si no, el SQLite integrado de Node (>=22.13), sin compilar nada.
+function loadDriver() {
+  if (!process.env.FORCE_NODE_SQLITE) {
+    try {
+      const Database = require('better-sqlite3');
+      return (file) => new Database(file);
+    } catch (e) { /* cae al driver integrado */ }
+  }
+  const { DatabaseSync } = require('node:sqlite');
+  return (file) => {
+    const d = new DatabaseSync(file);
+    d.pragma = (p) => d.exec(`PRAGMA ${p}`);
+    d.transaction = (fn) => (...args) => {
+      d.exec('BEGIN');
+      try { const r = fn(...args); d.exec('COMMIT'); return r; } catch (err) { d.exec('ROLLBACK'); throw err; }
+    };
+    return d;
+  };
+}
 const path = require('path');
 const fs = require('fs');
 
@@ -65,7 +83,7 @@ const MIGRATIONS = [
 
 function openDb(file = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'upg.sqlite')) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
+  const db = loadDriver()(file);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec('CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)');

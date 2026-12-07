@@ -8,11 +8,13 @@
     "seed": "node src/seed.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22.13" },
   "dependencies": {
-    "better-sqlite3": "^12.0.0",
     "cors": "^2.8.5",
     "express": "^4.21.0",
     "express-rate-limit": "^7.4.0"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^12.0.0"
   }
 }
